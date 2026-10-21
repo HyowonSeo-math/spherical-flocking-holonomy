@@ -39,8 +39,8 @@ Supported groups: `accuracy`, `verification`, `regimes`, `holonomy`, `polarizati
 | Section 7.4, Fig. 3: polarization | `Fig3_polarization_bounds.pdf` | `Fig3_optimization.csv` |
 | Section 7.4, Fig. 4: tetrahedral threshold | `Fig4b_threshold_dynamics.pdf` | `Fig4b_dynamics.csv` |
 | Section 7.5, Fig. 5: exponential settling | `Fig5_exponential_settling.pdf` | `Fig5_relaxation.csv` |
-| Section 7.6, Fig. 6(a): propulsion vs. steering | `Fig6a_propulsion_vs_steering.pdf` | `Fig6a_steering_dynamics.csv` |
-| Section 7.6, Fig. 6(b): steering cost | `Fig6b_steering_cost.pdf` | `Fig6b_steering_cost.csv` |
+| Section 7.6, Fig. 6: propulsion vs. steering | `Fig6a_propulsion_vs_steering.pdf` | `Fig6a_steering_dynamics.csv` |
+| Section 7.6, Fig. 7: steering cost | `Fig6b_steering_cost.pdf` | `Fig6b_steering_cost.csv` |
 
 The `figures/` directory provides the figure outputs used for this manuscript. The `data/` directory contains the associated simulation and verification data.
 
