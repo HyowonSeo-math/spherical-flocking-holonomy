@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+figures_output/
+results_full/
+_quick_check/
+reproduction/
+*.log
