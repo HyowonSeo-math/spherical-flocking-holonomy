@@ -1,0 +1,170 @@
+{
+  "mode": "full",
+  "note": "Numerical outputs computed using the manuscript equations, seeded initial states, and DOP853. Full-run results for unchanged groups were reproduced before the code cleanup; settling and steering were rerun after the cleanup.",
+  "accuracy": {
+    "max_energy_defect": 3.1252778143198157e-14,
+    "max_raw_sphere_defect": 1.9695356456850277e-13,
+    "max_raw_tangency_defect": 1.641603519786372e-13,
+    "rows": [
+      {
+        "run": "Rendezvous",
+        "defect_024": 2.3754869599157402e-15,
+        "defect_012": 2.3754869599157402e-15,
+        "defect_006": 2.3754869599157402e-15,
+        "refinement": 3.7397710560923825e-14,
+        "raw_norm": 4.551914400963142e-15,
+        "raw_tangent": 1.5785333110085453e-14
+      },
+      {
+        "run": "Formation",
+        "defect_024": 5.861630625325631e-15,
+        "defect_012": 5.861630625325631e-15,
+        "defect_006": 5.861630625325631e-15,
+        "refinement": 1.615672464267151e-13,
+        "raw_norm": 6.8833827526759706e-15,
+        "raw_tangent": 8.489086170127003e-15
+      },
+      {
+        "run": "Zero centroid",
+        "defect_024": 3.1252778143198157e-14,
+        "defect_012": 2.593758541280522e-14,
+        "defect_006": 6.83481049534862e-15,
+        "refinement": 1.507956719383934e-13,
+        "raw_norm": 1.9695356456850277e-13,
+        "raw_tangent": 1.641603519786372e-13
+      },
+      {
+        "run": "Great circle",
+        "defect_024": 2.7813122255230376e-14,
+        "defect_012": 1.0968329772315605e-15,
+        "defect_006": 7.535079923412999e-16,
+        "refinement": 3.9130479481774036e-14,
+        "raw_norm": 3.574918139293004e-14,
+        "raw_tangent": 1.9262369477246466e-14
+      },
+      {
+        "run": "Local attraction",
+        "defect_024": 1.0782390605368342e-15,
+        "defect_012": 1.0782390605368342e-15,
+        "defect_006": 1.6501557065229377e-16,
+        "refinement": 2.2954398016005893e-14,
+        "raw_norm": 7.882583474838611e-15,
+        "raw_tangent": 1.2251404630204138e-14
+      }
+    ]
+  },
+  "verification": {
+    "random_seed": 2026,
+    "max_appendix_spectral_error": 8.881784197001252e-15,
+    "damping_checks": 124,
+    "smallest_spectral_margin": 1.66011690673679e-07
+  },
+  "regimes": {
+    "Rendezvous": {
+      "E0": 0.01841294694519848,
+      "T": 100.0,
+      "last_absolute_diagnostic": 1.1028920336166008e-12,
+      "condition_value": 0.2777777777777778
+    },
+    "Formation": {
+      "E0": 0.2148446032862228,
+      "T": 180.0,
+      "last_absolute_diagnostic": 3.235271628376779e-07,
+      "condition_value": 0.42704427188717503,
+      "signed_error_sign_change_intervals": [
+        [
+          27.8,
+          27.900000000000002
+        ]
+      ],
+      "late_time_fit_rate_120_180": 0.04838609701234355
+    },
+    "Zero centroid": {
+      "E0": 0.1614880285685087,
+      "T": 180.0,
+      "last_absolute_diagnostic": 9.422492465331355e-17,
+      "condition_value": 2.4
+    }
+  },
+  "holonomy": {
+    "planar_eig": -9.05309005296014e-16,
+    "near_planar_slopes": [
+      1.999996161508354,
+      1.9970451683729848
+    ],
+    "last_lambda_min": 0.010122893904437564,
+    "last_gamma": 0.004377710843995779
+  },
+  "polarization": {
+    "screened": 80,
+    "attempted": 80,
+    "min_normal_eigenvalue": 1.7504682451261898e-05
+  },
+  "threshold": {
+    "critical_beta": 0.6666666666666666,
+    "thresholds": {
+      "tetra": 1.7777777777777777,
+      "octa": 1.6,
+      "icosa": 1.4545454545454546
+    }
+  },
+  "settling": {
+    "N": 6,
+    "beta": 0.3,
+    "candidate": {
+      "N": 6,
+      "beta": 0.3,
+      "seed": 173100,
+      "success": 1,
+      "optimizer_success": 1,
+      "potential": 0.2202855435029787,
+      "force_residual": 7.016161821995178e-16,
+      "least_normal_H": 0.03486806435468503,
+      "centroid_sq": 0.6944444444444446,
+      "iterations": 18
+    },
+    "least_D": 0.02773464510246578,
+    "mu": 0.20920838612811016,
+    "gamma": 0.0030172431535534965,
+    "M": 1.5574582805385582,
+    "c_theory": 7.490081050658848e-07,
+    "trials": [
+      {
+        "seed": 1711,
+        "observed_rate_envelope": 0.04994644791236133,
+        "terminal_orbit_dist": 4.884512965995628e-08,
+        "terminal_max_speed": 1.4464685899219645e-07,
+        "terminal_fixed_error": 4.884512965995628e-08
+      },
+      {
+        "seed": 1712,
+        "observed_rate_envelope": 0.04706143510897023,
+        "terminal_orbit_dist": 4.8033269481225e-07,
+        "terminal_max_speed": 1.871715798818348e-07,
+        "terminal_fixed_error": 4.8033269481225e-07
+      },
+      {
+        "seed": 1713,
+        "observed_rate_envelope": 0.048860599340759314,
+        "terminal_orbit_dist": 2.0359928463270796e-07,
+        "terminal_max_speed": 1.8264172628060819e-07,
+        "terminal_fixed_error": 2.0359928463270796e-07
+      }
+    ]
+  },
+  "steering": {
+    "compare": {
+      "Scalar propulsion only": {
+        "terminal_d2": 0.9695918467489963,
+        "max_target_error": 0.4648044373958862,
+        "max_pair_distance_deviation": 0.35329463697963304
+      },
+      "Scalar propulsion + transverse steering": {
+        "terminal_d2": 0.7500000000022814,
+        "max_target_error": 5.533716163285998e-12,
+        "max_pair_distance_deviation": 2.281397293302234e-12
+      }
+    },
+    "steering_speed_sweep_max_trajectory_error": 1.3239427224360545e-11
+  }
+}
