@@ -63,7 +63,7 @@ The 80 optimization runs in Figure 3 represent 80 screened candidates, **not** n
 
 Figure 5 reports the three rotation-orbit distances, and the first trial's maximum speed and terminal-orientation error. The empirical decay rates use 1.2-time-unit maxima of `d_O(t) + v_max(t)`, with fitting window `31.2 < t < 168`.
 
-Figure 6(b) computes the RMS of the component of steering acceleration orthogonal to the **actual simulated velocity**.
+Figure 7 computes the RMS of the component of steering acceleration orthogonal to the **actual simulated velocity**.
 
 PDF is the preferred vector figure format; EPS is also generated, although PostScript does not preserve transparency.
 
