@@ -28,7 +28,7 @@ python figure_generation.py --mode quick --only holonomy steering --out results_
 python figure_generation.py --mode full --only settling --out results_settling
 ```
 
-Supported groups: `accuracy`, `verification`, `regimes`, `holonomy`, `polarization`, `threshold`, `settling`, `steering`. The `quick` option reduces sampling or integration intervals; use `full` to reproduce manuscript values.
+Supported groups: `accuracy`, `verification`, `regimes`, `holonomy`, `polarization`, `threshold`, `settling`, `steering`, `linearization`. The `quick` option reduces sampling or integration intervals; use `full` to reproduce manuscript values.
 
 ## Figures and data
 
@@ -50,6 +50,16 @@ Additional CSV files:
 - `TableS1_appendix_spectra.csv`: floating-point comparisons with the exact spectra in Appendix A.
 - `Fig4a_spectra.csv`: conformal Hessian eigenvalues across the stability threshold; no additional figure is used in the manuscript.
 - `summary.json`: experiment parameters and summary statistics.
+
+## Full position–velocity linearization (Section 7.4)
+
+To reproduce the full tangent-space Jacobian spectrum at the **same six-agent, beta=0.30, seeded local-minimum candidate** used for Figure 5:
+
+```bash
+python figure_generation.py --mode full --only linearization --out results_linearization
+```
+
+The code forms the 4N-by-4N Jacobian `J = [[0, I], [-N H, -D]]`, using the existing tangent Hessian `H` and alignment damping matrix `D`. It writes `TableS2_linearization_eigenvalues.csv` (all 24 complex eigenvalues) and `summary.json` (configuration seed, force residual, finite-difference force-Jacobian discrepancy, rotational nullity, dominant nonzero eigenvalue, and linearized decay rate). It also checks the three rotational zero modes and that the dominant eigenvalue agrees to the reported precision with `-0.04742 +/- 0.04257i`. This is a numerical check at a stationary formation, not a general nonlinear stability proof or a computation for rotating relative equilibria.
 
 ## Numerical methods
 
