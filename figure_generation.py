@@ -881,6 +881,93 @@ def verification_spectra(out, quick=False):
             'smallest_spectral_margin':minmargin}
 
 
+
+def linearization_spectrum(x, p):
+    """Full tangent-space Jacobian at a stationary, force-balanced formation.
+
+    The normalized mechanical energy is E=|V|^2/(2N)+E_C(X), hence
+    the position-velocity linearization is [[0,I],[-N*H,-D]].
+    This does not apply directly to rotating relative equilibria.
+    """
+    N = len(x)
+    residual = float(np.max(norm(force(x, p), axis=1)))
+    if residual > 1e-8:
+        raise AssertionError(f'Linearization requires a stationary equilibrium: {residual:.3e}')
+    B = tangent_frame(x)
+    H = tangent_hessian(x, p, B)
+    D = damping_matrix(x, p.kappa)
+    m = 2*N
+    J = np.block([[np.zeros((m, m)), np.eye(m)], [-N*H, -D]])
+    eig = np.linalg.eigvals(J)
+    eig = eig[np.lexsort((eig.imag, eig.real))]
+
+    # Check the position-force block independently by centered differences.
+    h = 1e-5
+    fd_error = 0.
+    for k in range(m):
+        w = B[:, k].reshape(N, 3)
+        xp = nrm(x + h*w)
+        xm = nrm(x - h*w)
+        df = B.T @ ((force(xp, p) - force(xm, p))/(2*h)).ravel()
+        fd_error = max(fd_error, float(norm(df + N*H[:, k])))
+    if fd_error > 1e-6:
+        raise AssertionError(f'Position Jacobian finite-difference mismatch: {fd_error:.3e}')
+
+    # Rotation symmetry gives three stationary zero modes in the full Jacobian.
+    R = rotation_frame(x, B)
+    rotation_residual = float(norm(J @ np.vstack((R, np.zeros((m, 3))))))
+    zero_tol = 1e-8
+    n_zero = int(np.count_nonzero(abs(eig) < zero_tol))
+    nullity = int(np.count_nonzero(np.linalg.svd(J, compute_uv=False) < zero_tol))
+    if n_zero != 3 or nullity != 3 or rotation_residual > 1e-7:
+        raise AssertionError(
+            f'Unexpected rotation zero modes: eigenvalue count={n_zero}, '
+            f'nullity={nullity}, residual={rotation_residual:.3e}'
+        )
+    nonzero = eig[abs(eig) >= zero_tol]
+    dominant_real = float(np.max(nonzero.real))
+    dominant = max(nonzero[np.abs(nonzero.real - dominant_real) < 1e-8],
+                   key=lambda z: z.imag)
+    if dominant_real >= 0:
+        raise AssertionError(f'Non-decaying non-rotation mode: {dominant}')
+
+    info = {'N': N, 'force_residual_max': residual,
+            'matrix_dimension': 2*m, 'zero_eigenvalues': n_zero,
+            'geometric_nullity': nullity,
+            'rotation_mode_residual': rotation_residual,
+            'force_jacobian_fd_max_error': fd_error,
+            'dominant_real_part': dominant_real,
+            'dominant_imag_part_positive': float(dominant.imag),
+            'linearized_decay_rate': -dominant_real,
+            'zero_tolerance': zero_tol}
+    return eig, info
+
+
+def verification_linearization(out, quick=False):
+    """Reproduce the six-agent Fig. 5 candidate and its full Jacobian spectrum."""
+    N, beta = 6, .30
+    x, p, candidate = find_stable_minimum(N, beta, range(173100, 173125))
+    eig, info = linearization_spectrum(x, p)
+    # Independent consistency target: Section 7.4 of manuscript version 94.
+    target = -0.04742 + 0.04257j
+    if not np.isclose(info['dominant_real_part'], target.real, atol=1e-4) or not np.isclose(
+            info['dominant_imag_part_positive'], target.imag, atol=1e-4):
+        raise AssertionError('Fig. 5 dominant eigenvalue differs from the manuscript value')
+    save_csv(out, 'TableS2_linearization_eigenvalues.csv',
+             ['index', 'real_part', 'imag_part', 'absolute_value'],
+             [(k+1, float(z.real), float(z.imag), float(abs(z)))
+              for k, z in enumerate(eig)])
+    print(f"[Linearization] Fig. 5 candidate seed={candidate['seed']}; "
+          f"equilibrium residual={info['force_residual_max']:.3e}; "
+          f"zero modes={info['zero_eigenvalues']}; "
+          f"dominant eigenvalues={info['dominant_real_part']:.8f}"
+          f" +/- {info['dominant_imag_part_positive']:.8f}i; "
+          f"finite-difference error={info['force_jacobian_fd_max_error']:.3e}",
+          flush=True)
+    return {'beta': beta, 'candidate': candidate,
+            'parameters': {'sa': p.sa, 'sr': p.sr, 'kappa': p.kappa},
+            **info}
+
 def selftest():
     """Finite-difference cross-check for analytic Riemannian Hessian and force."""
     rng=np.random.default_rng(1013)
@@ -916,7 +1003,7 @@ def main():
     parser.add_argument('--mode',choices=['quick','full'],default='full',
                         help='quick: smoke test; full: all manuscript-oriented figures')
     parser.add_argument('--out',default='figures_output',help='Output directory')
-    parser.add_argument('--only',nargs='+',choices=['accuracy','verification','regimes','holonomy','polarization','threshold','settling','steering'],
+    parser.add_argument('--only',nargs='+',choices=['accuracy','verification','regimes','holonomy','polarization','threshold','settling','steering','linearization'],
                         help='Optional subset of figure groups')
     args=parser.parse_args()
     out=Path(args.out).expanduser().resolve()
@@ -925,7 +1012,8 @@ def main():
     groups={'accuracy':fig0_accuracy,'verification':verification_spectra,
             'regimes':fig1_regimes,'holonomy':fig2_holonomy,
             'polarization':fig3_polarization,'threshold':fig4_threshold,
-            'settling':fig5_settling,'steering':fig6_steering}
+            'settling':fig5_settling,'steering':fig6_steering,
+            'linearization':verification_linearization}
     todo=args.only or list(groups)
     results={'mode':args.mode,'note':'All numbers are freshly computed; no archive data were used.'}
     for i,name in enumerate(todo,1):
