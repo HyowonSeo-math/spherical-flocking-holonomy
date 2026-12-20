@@ -409,9 +409,8 @@ def fig1_regimes(out, quick=False):
             rows += [(name,float(ti),float(di),float(ni),'')
                      for ti,di,ni in zip(t,dd,normalized)]
         print(f'[Fig1] {name}: E0={E0:.8f}, condition={barrier:.8f}, final={dd[-1]:.5g}')
-    ax.set(xlabel='Time', ylabel='Diagnostic / initial diagnostic',
-           title='Conditional asymptotic regimes (Proposition 2.1)')
-    ax.legend(); ax.grid(alpha=.2)
+    ax.set(xlabel='Time', ylabel='Normalized diagnostic')
+    ax.legend(loc='center right'); ax.grid(alpha=.2)
     savefig(fig,out,'Fig1_asymptotic_regimes')
     save_csv(out,'Fig1_regimes.csv',
              ['regime','t','absolute_diagnostic','normalized_for_plot','signed_formation_error'],rows)
@@ -443,10 +442,9 @@ def fig2_holonomy(out, quick=False):
     s2=np.polyfit(np.log(epss[:8]),np.log(gammas[:8]),1)[0]
     fig,ax=plt.subplots(figsize=(7.4,4.45))
     ax.loglog(epss,eigs,'o-',ms=4,label=r'Computed $\lambda_{\min}(D_X)$')
-    ax.loglog(epss,gammas,'--',label=r'Lemma 4.2 lower bound $\gamma_X$')
-    ax.set(xlabel=r'Great-circle departure $\varepsilon$ (radians)',
-           ylabel='Damping spectral gap',
-           title='Holonomy-induced coercivity (Theorem 1)')
+    ax.loglog(epss,gammas,'--',label=r'Lower bound $\gamma_X$')
+    ax.set(xlabel=r'Departure $\varepsilon$ (rad)',
+           ylabel='Damping spectral gap')
     ax.grid(alpha=.2,which='both');ax.legend(loc='upper left')
     savefig(fig,out,'Fig2_holonomy_spectral_gap')
     save_csv(out,'Fig2_holonomy.csv',
@@ -567,13 +565,12 @@ def fig3_polarization(out, quick=False):
                                marker={4:'o',6:'s',8:'^',10:'D'}[N],
                                label=f'N={N}' if j==0 and rr==0 else None)
     b=np.linspace(0,2/3,160)
-    ax.plot(b,1-2*b+3*b*b/4,'k--',lw=1.8,label='Analytic lower bound')
-    ax.plot(b,1-b,'k-',lw=1.8,label='Analytic upper bound')
+    ax.plot(b,1-2*b+3*b*b/4,'k--',lw=1.8,label='Lower')
+    ax.plot(b,1-b,'k-',lw=1.8,label='Upper')
     ax.axvline(2/3,color='gray',ls=':',lw=1,label=r'$\beta_c=2/3$')
-    ax.set(xlabel=r'Normalized repulsion $\beta_N$',
-           ylabel=r'Squared centroid norm $\|m_X\|^2$',
-           title='Polarization of screened local minima (Theorem 2)')
-    ax.legend(ncol=2,fontsize=9,loc='upper right');ax.grid(alpha=.2)
+    ax.set(xlabel=r'Repulsion $\beta_N$',
+           ylabel=r'Centroid norm $\|m_X\|^2$')
+    ax.legend(ncol=1,fontsize=9,loc='center left');ax.grid(alpha=.2)
     ax.set_xlim(-.01,.72);ax.set_ylim(0,1.02)
     savefig(fig,out,'Fig3_polarization_bounds')
     if rows:
@@ -623,13 +620,12 @@ def fig4_threshold(out, quick=False):
                          dt_sample=.3 if quick else .2,
                          max_step=.2 if quick else .15)
         d=np.array([orbit_dist(tetra,x) for x in X])
-        mode='below (unstable)' if beta<2/3 else 'above (stable)'
-        ax.semilogy(t,np.maximum(d,1e-13),label=rf'$\beta_N={beta:.2f}$ {mode}')
+        mode='(unstable)' if beta<2/3 else '(stable)'
+        ax.semilogy(t,np.maximum(d,1e-13),label=rf'$\beta_4={beta:.2f}$ {mode}')
         trials += [(beta,ti,di) for ti,di in zip(t,d)]
         print(f'[Fig4b] beta={beta:.2f}, orbit error initial={d[0]:.5f}, terminal={d[-1]:.5f}')
-    ax.set(xlabel='Time',ylabel='Distance to tetrahedral rotation orbit',
-           title='Tetrahedral threshold: nonlinear perturbation response')
-    ax.legend();ax.grid(alpha=.2)
+    ax.set(xlabel='Time',ylabel='Tetrahedral orbit distance')
+    ax.legend(loc='upper right');ax.grid(alpha=.2)
     savefig(fig,out,'Fig4b_threshold_dynamics')
     save_csv(out,'Fig4b_dynamics.csv',['beta','t','orbit_error'],trials)
     return {'critical_beta':2/3,'thresholds':{'tetra':16/9,'octa':8/5,'icosa':16/11}}
@@ -667,18 +663,17 @@ def fig5_settling(out, quick=False):
         ct=np.array([z[0] for z in chunks]);ce=np.array([z[1] for z in chunks])
         select=(ct > (.13*t[-1])) & (ct < (.7*t[-1])) & (ce>2e-9)
         rate=float(-np.polyfit(ct[select],np.log(ce[select]),1)[0]) if np.sum(select)>=6 else None
-        ax.semilogy(t,np.maximum(od,1e-12),label=f'Orbit distance, trial {trial+1}',alpha=.9)
+        ax.semilogy(t,np.maximum(od,1e-12),label=f'Orbit {trial+1}',alpha=.9)
         if trial==0:
-            ax.semilogy(t,np.maximum(vm,1e-12),'--',lw=1.4,label='Max speed, trial 1')
-            ax.semilogy(t,np.maximum(fixed,1e-12),':',lw=1.6,label='Terminal-aligned error, trial 1')
+            ax.semilogy(t,np.maximum(vm,1e-12),'--',lw=1.4,label='Speed 1')
+            ax.semilogy(t,np.maximum(fixed,1e-12),':',lw=1.6,label='Fixed error 1')
         summaries.append({'seed':seed,'observed_rate_envelope':rate,
                           'terminal_orbit_dist':float(od[-1]),
                           'terminal_max_speed':float(vm[-1]),
                           'terminal_fixed_error':float(fixed[-1])})
         rows += [(trial+1,ti,di,vi,fi) for ti,di,vi,fi in zip(t,od,vm,fixed)]
-    ax.set(xlabel='Time',ylabel='Error or maximum speed',
-           title='Exponential settling near a Morse--Bott minimum')
-    ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=2)
+    ax.set(xlabel='Time',ylabel='Error or max. speed')
+    ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=2,loc='lower left')
     savefig(fig,out,'Fig5_exponential_settling')
     save_csv(out,'Fig5_relaxation.csv',
              ['trial','t','orbit_error','max_speed','fixed_orientation_error'],rows)
@@ -705,15 +700,14 @@ def fig6_steering(out, quick=False):
         d=np.sum((X[:,0,:]-X[:,1,:])**2,axis=1)
         err=np.array([np.max(norm(x-latitude_triangle(angle=omega*ti),axis=1))
                       for ti,x in zip(t,X)])
-        label='Scalar propulsion + transverse steering' if st else 'Scalar propulsion only'
+        label='Propulsion + steering' if st else 'Propulsion only'
         ax.plot(t,d,label=label)
         stats[label]={'terminal_d2':float(d[-1]),'max_target_error':float(max(err)),
                       'max_pair_distance_deviation':float(max(abs(d-.75)))}
         rows += [(int(st),ti,di,ei) for ti,di,ei in zip(t,d,err)]
     ax.axhline(.75,c='k',ls=':',lw=1,label='Rigid reference')
-    ax.set(xlabel='Time',ylabel=r'Squared pair distance $\|x_1-x_2\|^2$',
-           title='Scalar propulsion cannot replace transverse steering')
-    ax.legend(fontsize=9);ax.grid(alpha=.2)
+    ax.set(xlabel='Time',ylabel=r'Pair distance $\|x_1-x_2\|^2$')
+    ax.legend(fontsize=9,loc='upper right');ax.grid(alpha=.2)
     savefig(fig,out,'Fig6a_propulsion_vs_steering')
     save_csv(out,'Fig6a_steering_dynamics.csv',
              ['steer_0_or_1','t','squared_pair_distance','reference_pos_error'],rows)
@@ -745,12 +739,11 @@ def fig6_steering(out, quick=False):
             raise AssertionError(f'Steering not realized at Omega={om}: {val} vs {pred}, err={max(target_err)}')
     fig,ax=plt.subplots(figsize=(7.4,4.35))
     curve=np.linspace(0,omegas.max()*1.05,200)
-    ax.plot(curve,z*r*curve**2,'-',label=r'Exact bound and attainable cost $zr\Omega^2$')
-    ax.scatter(omegas,numer,s=43,marker='o',zorder=5,label='Full ODE: measured RMS steering')
+    ax.plot(curve,z*r*curve**2,'-',label=r'Exact $zr\Omega^2$')
+    ax.scatter(omegas,numer,s=43,marker='o',zorder=5,label='ODE RMS steering')
     ax.set(xlabel=r'Rotation speed $\Omega$',
-           ylabel=r'RMS transverse acceleration $U_{\mathrm{rms}}$',
-           title='Quadratic cost of rigid rotation (Proposition 6.1)')
-    ax.legend();ax.grid(alpha=.2)
+           ylabel=r'RMS steering $U_{\mathrm{rms}}$')
+    ax.legend(loc='upper left');ax.grid(alpha=.2)
     savefig(fig,out,'Fig6b_steering_cost')
     save_csv(out,'Fig6b_steering_cost.csv',
              ['omega','measured_RMS_steering','theoretical_Omega_sq_zr','max_target_error'],rows)
