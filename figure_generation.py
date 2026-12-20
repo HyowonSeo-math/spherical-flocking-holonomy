@@ -747,8 +747,8 @@ def fig6_steering(out, quick=False):
     savefig(fig,out,'Fig6b_steering_cost')
     save_csv(out,'Fig6b_steering_cost.csv',
              ['omega','measured_RMS_steering','theoretical_Omega_sq_zr','max_target_error'],rows)
-    print(f'[Fig6] no steering terminal={stats["Scalar propulsion only"]["terminal_d2"]:.6g}; '
-          f'with steering max reference error={stats["Scalar propulsion + transverse steering"]["max_target_error"]:.3e}')
+    print(f'[Fig6] no steering terminal={stats["Propulsion only"]["terminal_d2"]:.6g}; '
+          f'with steering max reference error={stats["Propulsion + steering"]["max_target_error"]:.3e}')
     return {'compare':stats,'steering_speed_sweep_max_trajectory_error':float(max(errors))}
 
 
