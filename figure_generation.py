@@ -339,11 +339,14 @@ def save_csv(output, name, header, rows):
 
 
 def style():
-    plt.rcParams.update({'font.size':10, 'axes.labelsize':11,
+    plt.rcParams.update({'font.size':16, 'axes.labelsize':18,
+        'xtick.labelsize':16, 'ytick.labelsize':16,
         'axes.titlesize':11, 'figure.dpi':110, 'savefig.dpi':220,
         'axes.spines.top':False, 'axes.spines.right':False,
-        'lines.linewidth':1.8, 'pdf.fonttype':42, 'ps.fonttype':42,
-        'legend.frameon':False})
+        'lines.linewidth':2.6, 'pdf.fonttype':42, 'ps.fonttype':42,
+        'legend.fontsize':14.5, 'legend.frameon':True,
+        'legend.facecolor':'white', 'legend.edgecolor':'0.8',
+        'legend.framealpha':1.0})
 
 
 def fig1_regimes(out, quick=False):
@@ -352,7 +355,7 @@ def fig1_regimes(out, quick=False):
     specs=[('Rendezvous', 0., 100., REGIME_SEEDS['Rendezvous'], .25),
            ('Formation', .4, 180., REGIME_SEEDS['Formation'], .45),
            ('Zero centroid', 3., 180., REGIME_SEEDS['Zero centroid'], None)]
-    fig, ax = plt.subplots(figsize=(7.4,4.35))
+    fig, ax = plt.subplots(figsize=(5.3,4.4))
     summary={}; rows=[]
     for name,sr,T,seed,a in specs:
         rng=np.random.default_rng(seed)
@@ -410,7 +413,8 @@ def fig1_regimes(out, quick=False):
                      for ti,di,ni in zip(t,dd,normalized)]
         print(f'[Fig1] {name}: E0={E0:.8f}, condition={barrier:.8f}, final={dd[-1]:.5g}')
     ax.set(xlabel='Time', ylabel='Normalized diagnostic')
-    ax.legend(loc='center right'); ax.grid(alpha=.2)
+    ax.set_yticks([1e-1, 1e-4, 1e-7, 1e-10, 1e-13])
+    ax.legend(loc='center right', fontsize=12); ax.grid(alpha=.2)
     savefig(fig,out,'Fig1_asymptotic_regimes')
     save_csv(out,'Fig1_regimes.csv',
              ['regime','t','absolute_diagnostic','normalized_for_plot','signed_formation_error'],rows)
@@ -440,7 +444,7 @@ def fig2_holonomy(out, quick=False):
     assert abs(eg0)<1e-10
     s1=np.polyfit(np.log(epss[:8]),np.log(eigs[:8]),1)[0]
     s2=np.polyfit(np.log(epss[:8]),np.log(gammas[:8]),1)[0]
-    fig,ax=plt.subplots(figsize=(7.4,4.45))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     ax.loglog(epss,eigs,'o-',ms=4,label=r'Computed $\lambda_{\min}(D_X)$')
     ax.loglog(epss,gammas,'--',label=r'Lower bound $\gamma_X$')
     ax.set(xlabel=r'Departure $\varepsilon$ (rad)',
@@ -544,7 +548,7 @@ def fig3_polarization(out, quick=False):
     Ns=[4,6] if quick else [4,6,8,10]
     betas=[.15,.30,.60] if quick else [.05,.15,.30,.45,.60]
     repeats=1 if quick else 4
-    fig,ax=plt.subplots(figsize=(7.4,4.4))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     rows=[]; valid=[]
     for N in Ns:
         for j,beta in enumerate(betas):
@@ -570,7 +574,7 @@ def fig3_polarization(out, quick=False):
     ax.axvline(2/3,color='gray',ls=':',lw=1,label=r'$\beta_c=2/3$')
     ax.set(xlabel=r'Repulsion $\beta_N$',
            ylabel=r'Centroid norm $\|m_X\|^2$')
-    ax.legend(ncol=1,fontsize=9,loc='center left');ax.grid(alpha=.2)
+    ax.legend(ncol=1,fontsize=14.5,loc='center left');ax.grid(alpha=.2)
     ax.set_xlim(-.01,.72);ax.set_ylim(0,1.02)
     savefig(fig,out,'Fig3_polarization_bounds')
     if rows:
@@ -609,7 +613,7 @@ def fig4_threshold(out, quick=False):
     
     
     tetra=regular_shape('Tetrahedron')
-    fig,ax=plt.subplots(figsize=(7.4,4.45))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     trials=[]
     for beta in [.58,.76]:
         p=Params(sr=2*4*beta/3)
@@ -625,6 +629,7 @@ def fig4_threshold(out, quick=False):
         trials += [(beta,ti,di) for ti,di in zip(t,d)]
         print(f'[Fig4b] beta={beta:.2f}, orbit error initial={d[0]:.5f}, terminal={d[-1]:.5f}')
     ax.set(xlabel='Time',ylabel='Tetrahedral orbit distance')
+    ax.set_yticks([10.**(-2*k) for k in range(7)])
     ax.legend(loc='upper right');ax.grid(alpha=.2)
     savefig(fig,out,'Fig4b_threshold_dynamics')
     save_csv(out,'Fig4b_dynamics.csv',['beta','t','orbit_error'],trials)
@@ -642,7 +647,7 @@ def fig5_settling(out, quick=False):
     M=N*np.max(np.abs(eigvalsh(H)))
     cth=gamma*mu/(48*(M+(4*p.kappa)**2))
     assert gamma>0 and mu>0 and cth>0
-    fig,ax=plt.subplots(figsize=(7.4,4.45))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     summaries=[]; rows=[]
     for trial,seed in enumerate([1711,1712,1713]):
         rng=np.random.default_rng(seed)
@@ -673,7 +678,8 @@ def fig5_settling(out, quick=False):
                           'terminal_fixed_error':float(fixed[-1])})
         rows += [(trial+1,ti,di,vi,fi) for ti,di,vi,fi in zip(t,od,vm,fixed)]
     ax.set(xlabel='Time',ylabel='Error or max. speed')
-    ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=2,loc='lower left')
+    ax.set_yticks([10.**(-k) for k in range(1,8)])
+    ax.grid(alpha=.2);ax.legend(fontsize=11.2,ncol=2,loc='lower left')
     savefig(fig,out,'Fig5_exponential_settling')
     save_csv(out,'Fig5_relaxation.csv',
              ['trial','t','orbit_error','max_speed','fixed_orientation_error'],rows)
@@ -690,7 +696,7 @@ def fig6_steering(out, quick=False):
     x0=latitude_triangle();omega=.5
     v0=omega*np.cross(E3,x0)
     p=Params(sa=1.,sr=.75,kappa=.1)
-    fig,ax=plt.subplots(figsize=(7.4,4.35))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     rows=[];stats={}
     for st in [False,True]:
         t,X,V=integrate(x0,v0,p,25 if quick else 40,
@@ -707,7 +713,8 @@ def fig6_steering(out, quick=False):
         rows += [(int(st),ti,di,ei) for ti,di,ei in zip(t,d,err)]
     ax.axhline(.75,c='k',ls=':',lw=1,label='Rigid reference')
     ax.set(xlabel='Time',ylabel=r'Pair distance $\|x_1-x_2\|^2$')
-    ax.legend(fontsize=9,loc='upper right');ax.grid(alpha=.2)
+    ax.set_yticks([.75, .85, .95, 1.05, 1.15, 1.25])
+    ax.legend(fontsize=14.5,loc='upper right');ax.grid(alpha=.2)
     savefig(fig,out,'Fig6a_propulsion_vs_steering')
     save_csv(out,'Fig6a_steering_dynamics.csv',
              ['steer_0_or_1','t','squared_pair_distance','reference_pos_error'],rows)
@@ -737,12 +744,14 @@ def fig6_steering(out, quick=False):
         rows.append((om,val,pred,max(target_err)))
         if abs(val-pred)>1e-7 or max(target_err)>1e-6:
             raise AssertionError(f'Steering not realized at Omega={om}: {val} vs {pred}, err={max(target_err)}')
-    fig,ax=plt.subplots(figsize=(7.4,4.35))
+    fig,ax=plt.subplots(figsize=(5.3,4.4))
     curve=np.linspace(0,omegas.max()*1.05,200)
     ax.plot(curve,z*r*curve**2,'-',label=r'Exact $zr\Omega^2$')
     ax.scatter(omegas,numer,s=43,marker='o',zorder=5,label='ODE RMS steering')
     ax.set(xlabel=r'Rotation speed $\Omega$',
            ylabel=r'RMS steering $U_{\mathrm{rms}}$')
+    ax.set_xticks([0., .3, .6, .9, 1.2])
+    ax.set_yticks([0., .2, .4, .6])
     ax.legend(loc='upper left');ax.grid(alpha=.2)
     savefig(fig,out,'Fig6b_steering_cost')
     save_csv(out,'Fig6b_steering_cost.csv',
