@@ -679,9 +679,6 @@ def fig5_settling(out, quick=False):
     ax.set(xlabel='Time',ylabel='Error or maximum speed',
            title='Exponential settling near a Morse--Bott minimum')
     ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=2)
-    ax.text(.02,.035,rf'Rate-formula estimate $c_\mathrm{{th}}={cth:.2e}$',
-            transform=ax.transAxes,fontsize=9,
-            bbox=dict(facecolor='white',edgecolor='0.85',alpha=.85))
     savefig(fig,out,'Fig5_exponential_settling')
     save_csv(out,'Fig5_relaxation.csv',
              ['trial','t','orbit_error','max_speed','fixed_orientation_error'],rows)
